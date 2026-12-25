@@ -15,6 +15,10 @@ public interface JournalEntryRepository
     // Find all journal entries belonging to a user
     List<JournalEntry> findByUser(User user);
 
+    // Find all journal entries by username
+    List<JournalEntry> findByUser_UserName(String userName);
+
     // Find a journal entry by ID and username
-    Optional<JournalEntry> findByIdAndUser_UserName(Long id,String userName);
+    Optional<JournalEntry> findByIdAndUser_UserName(
+            Long id, String userName);
 }

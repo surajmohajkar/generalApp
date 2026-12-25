@@ -3,7 +3,6 @@ package com.SpringBootLearning.generalApp.service;
 
 import com.SpringBootLearning.generalApp.entity.JournalEntry;
 import com.SpringBootLearning.generalApp.entity.User;
-
 import com.SpringBootLearning.generalApp.repository.JournalEntryRepository;
 
 import org.springframework.stereotype.Service;
@@ -19,9 +18,7 @@ public class JournalEntryService {
     private final JournalEntryRepository journalEntryRepository;
     private final UserService userService;
 
-    public JournalEntryService(
-            JournalEntryRepository journalEntryRepository,
-            UserService userService) {
+    public JournalEntryService(JournalEntryRepository journalEntryRepository,UserService userService) {
 
         this.journalEntryRepository = journalEntryRepository;
         this.userService = userService;
@@ -30,21 +27,17 @@ public class JournalEntryService {
     // Save journal entry for a particular user
     @Transactional
     public void saveEntry(JournalEntry journalEntry, String userName) {
-
         User user = userService.findByUserName(userName);
 
         if (user == null) {
-            throw new IllegalArgumentException(
-                    "User not found: " + userName);
+            throw new IllegalArgumentException("User not found: " + userName);
         }
 
         journalEntry.setDate(LocalDateTime.now());
 
         // Establish relationship between User and JournalEntry
         journalEntry.setUser(user);
-
         user.getJournalEntries().add(journalEntry);
-
         journalEntryRepository.save(journalEntry);
     }
 
@@ -64,40 +57,24 @@ public class JournalEntryService {
         return journalEntryRepository.findById(id);
     }
 
-    // Find journal entries by username
+    // Find journal entries by authenticated username
     public List<JournalEntry> getAllByUserName(String userName) {
-
-        User user = userService.findByUserName(userName);
-
-        if (user == null) {
-            throw new IllegalArgumentException(
-                    "User not found: " + userName);
-        }
-
-        return journalEntryRepository.findByUser(user);
+        return journalEntryRepository.findByUser_UserName(userName);
     }
 
     // Find journal entry by ID and username
     public Optional<JournalEntry> findByIdAndUserName(Long id, String userName) {
-
         return journalEntryRepository.findByIdAndUser_UserName(id, userName);
     }
 
     // Delete journal entry after checking ownership
     @Transactional
     public boolean deleteById(Long id, String userName) {
-
-        Optional<JournalEntry> optionalEntry =
-                journalEntryRepository.findByIdAndUser_UserName(id, userName);
-
+        Optional<JournalEntry> optionalEntry =journalEntryRepository.findByIdAndUser_UserName(id, userName);
         if (optionalEntry.isEmpty()) {
             return false;
         }
-
-        JournalEntry entry = optionalEntry.get();
-
-        journalEntryRepository.delete(entry);
-
+        journalEntryRepository.delete(optionalEntry.get());
         return true;
     }
 }

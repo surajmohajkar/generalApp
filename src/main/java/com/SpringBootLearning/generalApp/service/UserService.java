@@ -36,12 +36,8 @@ public class UserService {
     // Register a new user with an encoded password
     public void saveNewUser(User user) {
 
-        user.setPassword(
-                passwordEncoder.encode(user.getPassword())
-        );
-
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setRoles(Arrays.asList("USER"));
-
         userRepository.save(user);
     }
 
