@@ -56,6 +56,9 @@ public class SpringSecurity {
                         // Public APIs
                         .requestMatchers("/public/**").permitAll()
 
+                        //Admin APIs
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+
                         // All other APIs require authentication
                         .anyRequest().authenticated()
                 )
